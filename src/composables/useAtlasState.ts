@@ -272,6 +272,16 @@ watch(
   { immediate: true },
 )
 
+watch(
+  language,
+  (nextLanguage) => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = nextLanguage === 'zh' ? 'zh-CN' : 'en'
+    }
+  },
+  { immediate: true },
+)
+
 watch(isPlaying, (playing) => {
   if (playTimer) {
     window.clearInterval(playTimer)

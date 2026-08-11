@@ -1,152 +1,69 @@
 import { expect, test } from '@playwright/test'
 
-async function switchToEnglish(page: import('@playwright/test').Page) {
-  await page.getByRole('button', { name: 'EN', exact: true }).click()
-}
+const routeChecks = [
+  { path: '/', heading: 'Music in an Age of War', nav: 'Map' },
+  { path: '/events', heading: '1931—1945', nav: 'Timeline' },
+  { path: '/countries', heading: 'Institutions, media and listening', nav: 'Regions' },
+  { path: '/works', heading: 'Version before listening', nav: 'Works' },
+  { path: '/people', heading: 'Music within institutions', nav: 'People' },
+  { path: '/sources', heading: 'From claim back to evidence', nav: 'Sources' },
+  { path: '/training-data', heading: 'How material becomes data', nav: 'Methods' },
+  { path: '/generate', heading: 'Historical sound-feature experiment', nav: 'Experiment' },
+]
 
-test('home foregrounds the globe story and key events', async ({ page }) => {
-  await page.goto('/')
-  await switchToEnglish(page)
+test('all current routes render in English with accurate wayfinding', async ({ page }) => {
+  const runtimeErrors: string[] = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') runtimeErrors.push(message.text())
+  })
+  page.on('pageerror', (error) => runtimeErrors.push(error.message))
 
-  await expect(page.getByRole('heading', { name: 'My AI Study Map of WWII Music' })).toBeVisible()
-  await expect(page.getByTestId('home-story-panel')).toBeVisible()
-  await expect(page.getByTestId('home-connection-chain')).toContainText('Development Process')
-  await expect(page.locator('body')).not.toContainText('Evidence Chain')
-  await expect(page.getByTestId('home-event-rail')).toContainText('Key Event Timeline')
-  await expect(page.getByRole('link', { name: 'Events' })).toBeVisible()
+  for (const route of routeChecks) {
+    await page.goto(route.path + '?lang=en')
+    await expect(page.getByRole('heading', { name: route.heading }).first()).toBeVisible()
+    await expect(page.locator('[aria-current="page"]')).toHaveText(route.nav)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  }
+
+  expect(runtimeErrors).toEqual([])
 })
 
-test('home event rail opens process modal and links to synced event detail', async ({ page }) => {
-  await page.goto('/')
-  await switchToEnglish(page)
+test('navigation retains timeline, event, country, artist, and language query state', async ({ page }) => {
+  await page.goto('/?year=1944&event=liberation-paris&countries=fr,us&artist=edith-piaf&lang=en')
 
-  await page.getByTestId('home-event-rail').getByRole('button', { name: /Mukden Incident/ }).click()
+  await page.getByRole('link', { name: 'Works', exact: true }).click()
+  await expect(page).toHaveURL(/\/works/)
+  await expect(page).toHaveURL(/year=1944/)
+  await expect(page).toHaveURL(/event=liberation-paris/)
+  await expect(page).toHaveURL(/countries=fr(?:%2C|,)us/)
+  await expect(page).toHaveURL(/artist=edith-piaf/)
+  await expect(page).toHaveURL(/lang=en/)
 
-  await expect(page.getByTestId('evidence-modal')).toContainText('Mukden Incident')
-  await page.getByTestId('evidence-modal').getByRole('button', { name: 'Open event page' }).first().click()
+  await page.getByRole('link', { name: 'Return to map home' }).click()
+  await expect(page).toHaveURL(/\/?/)
+  await expect(page.getByRole('heading', { name: 'Music in an Age of War' })).toBeVisible()
+})
+
+test('home research paths remain usable after the visual redesign', async ({ page }) => {
+  await page.goto('/?lang=en')
+  const paths = page.getByTestId('research-paths')
+  await paths.scrollIntoViewIfNeeded()
+
+  await expect(paths.getByRole('button')).toHaveCount(4)
+  await paths.getByRole('button', { name: /Historical timeline/ }).click()
+
   await expect(page).toHaveURL(/\/events/)
-  await expect(page.getByTestId('event-detail')).toContainText('Mukden Incident')
-  await expect(page.getByTestId('event-detail')).toContainText('1931')
+  await expect(page.getByRole('heading', { name: '1931—1945' })).toBeVisible()
 })
 
-test('home opens chapter development process modal and syncs chapter changes', async ({ page }) => {
-  await page.goto('/')
-  await switchToEnglish(page)
+test('reduced-motion users can see every research path without reveal animation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?lang=en')
 
-  await expect(page.getByTestId('home-connection-chain')).toContainText('Historical trigger')
-  await expect(page.getByTestId('open-evidence-modal')).toContainText('View development process')
-  await page.getByTestId('open-evidence-modal').click()
+  const firstPath = page.getByTestId('research-paths').getByRole('button').first()
+  const opacity = await firstPath.evaluate((element) => getComputedStyle(element).opacity)
+  const transform = await firstPath.evaluate((element) => getComputedStyle(element).transform)
 
-  await expect(page.getByTestId('evidence-modal')).toContainText('Pre-war Cultural Tension')
-  await expect(page.getByTestId('evidence-modal')).toContainText('music starting to do different jobs')
-  await expect(page.getByTestId('evidence-modal')).toContainText('Mukden Incident')
-
-  await page.getByRole('button', { name: 'Close' }).click()
-  await page.getByRole('button', { name: /Expansion and Propaganda/ }).click()
-  await page.getByTestId('open-evidence-modal').click()
-
-  await expect(page.getByTestId('evidence-modal')).toContainText('Expansion and Propaganda')
-  await expect(page.getByTestId('evidence-modal')).toContainText('The Rome-Berlin Axis linked marches')
-  await expect(page.getByTestId('evidence-modal')).toContainText('Rome-Berlin Axis')
-})
-
-test('events page links selected countries into the compare page', async ({ page }) => {
-  await page.goto('/events?event=pearl-harbor&lang=en')
-
-  await expect(page.getByTestId('event-detail')).toContainText('Pearl Harbor')
-  await page.getByTestId('event-detail').getByRole('button', { name: 'United States' }).click()
-
-  await expect(page).toHaveURL(/\/countries/)
-  await expect(page.getByTestId('compare-panel')).toContainText('United States')
-  await expect(page.getByTestId('compare-panel')).toContainText('Japan')
-})
-
-test('countries page supports two-country comparison and source handoff', async ({ page }) => {
-  await page.goto('/countries?year=1941&countries=us,jp&lang=en')
-
-  await expect(page.getByTestId('compare-panel')).toContainText('United States')
-  await expect(page.getByTestId('compare-panel')).toContainText('Japan')
-
-  await page.getByRole('button', { name: 'Open Sources' }).click()
-
-  await expect(page).toHaveURL(/\/sources/)
-  await expect(page.getByRole('heading', { name: 'Sources I Checked' })).toBeVisible()
-})
-
-test('sources page exposes archive records and source checks', async ({ page }) => {
-  await page.goto('/sources?event=marshall-broadcast&countries=uk,fr&year=1947&lang=en')
-
-  await expect(page.getByTestId('sources-page')).toContainText('Marshall Aid')
-  await expect(page.getByTestId('sources-page')).toContainText('Playable audio')
-  await expect(page.getByTestId('bibliography-dialog').first()).toContainText('How I checked sources')
-  await expect(page.getByTestId('sources-page')).toContainText('archive-record link')
-})
-
-test('training data page exposes the workflow and checked playable samples', async ({ page }) => {
-  await page.goto('/')
-  await switchToEnglish(page)
-
-  await page.getByRole('link', { name: 'Training Data' }).click()
-
-  await expect(page).toHaveURL(/\/training-data/)
-  await expect(page.getByTestId('training-data-page')).toContainText('My AI Data Experiment')
-  await expect(page.getByTestId('training-workflow')).toContainText('Input inventory')
-  await expect(page.getByTestId('training-samples')).toContainText('8 cleaned_audio samples I checked')
-  await expect(page.getByTestId('training-sample')).toHaveCount(8)
-  await expect(page.getByTestId('sensitive-sample-label')).toHaveCount(2)
-  await expect(page.getByTestId('sensitive-sample-label').first()).toBeVisible()
-})
-
-test('mobile training data layout stacks without overlapping the fixed nav', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/training-data?lang=en')
-
-  await expect(page.getByTestId('training-data-page')).toContainText('My AI Data Experiment')
-  await expect(page.getByTestId('training-workflow')).toBeVisible()
-  await expect(page.getByTestId('training-samples')).toBeVisible()
-
-  const layout = await page.evaluate(() => {
-    const nav = document.querySelector('.site-nav')?.getBoundingClientRect()
-    const intro = document.querySelector('.training-intro')?.getBoundingClientRect()
-    const workflow = document.querySelector('[data-testid="training-workflow"]')?.getBoundingClientRect()
-    const firstSample = document.querySelector('[data-testid="training-sample"]')?.getBoundingClientRect()
-
-    return {
-      firstSampleWidth: firstSample?.width ?? 0,
-      introTop: intro?.top ?? 0,
-      navBottom: nav?.bottom ?? 0,
-      workflowTop: workflow?.top ?? 0,
-      introBottom: intro?.bottom ?? 0,
-    }
-  })
-
-  expect(layout.introTop).toBeGreaterThanOrEqual(layout.navBottom - 1)
-  expect(layout.workflowTop).toBeGreaterThanOrEqual(layout.introBottom - 1)
-  expect(layout.firstSampleWidth).toBeLessThanOrEqual(390)
-})
-
-test('mobile home no longer stacks every secondary panel in the first viewport', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
-
-  await expect(page.getByTestId('home-story-panel')).toBeVisible()
-  await expect(page.getByTestId('home-event-rail')).toBeVisible()
-  await expect(page.getByTestId('home-connection-chain')).toBeVisible()
-  await expect(page.getByTestId('home-artist-dock')).toBeVisible()
-  await expect(page.getByTestId('detail-panel')).toHaveCount(0)
-  await expect(page.getByTestId('background-player')).toHaveCount(0)
-
-  const positions = await page.evaluate(() => {
-    const heroBottom = document.querySelector('.home-hero')?.getBoundingClientRect().bottom ?? 0
-    const storyBottom = document.querySelector('[data-testid="home-story-panel"]')?.getBoundingClientRect().bottom ?? 0
-    const railTop = document.querySelector('[data-testid="home-event-rail"]')?.getBoundingClientRect().top ?? 0
-    const connectionTop = document.querySelector('[data-testid="home-connection-chain"]')?.getBoundingClientRect().top ?? 0
-    const artistTop = document.querySelector('[data-testid="home-artist-dock"]')?.getBoundingClientRect().top ?? 0
-
-    return { artistTop, connectionTop, heroBottom, railTop, storyBottom }
-  })
-
-  expect(positions.railTop).toBeGreaterThanOrEqual(positions.storyBottom - 1)
-  expect(positions.connectionTop).toBeGreaterThanOrEqual(positions.heroBottom - 1)
-  expect(positions.artistTop).toBeGreaterThanOrEqual(positions.heroBottom - 1)
+  expect(opacity).toBe('1')
+  expect(transform).toBe('none')
 })

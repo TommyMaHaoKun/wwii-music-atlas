@@ -80,7 +80,9 @@ watch([activeFilter, search], () => { visibleCount.value = 12 })
 .source-note span { color: var(--atlas-text); font-size: .8rem; }
 .source-note small { margin-top: .5rem; color: var(--atlas-faint); }
 .source-tools { display: grid; gap: 1rem; }
-.load-more { min-height: 3rem; border: 1px solid rgba(214,177,112,.3); color: var(--atlas-accent); background: rgba(214,177,112,.05); cursor: pointer; }
-.load-more:hover { background: rgba(214,177,112,.1); }
+.load-more { min-height: 3rem; border: 1px solid rgba(240,196,120,.26); border-radius: .9rem; color: var(--atlas-accent); background: rgba(240,196,120,.055); cursor: pointer; transition: background 180ms ease, transform 100ms ease-out; }
+.load-more:hover { background: rgba(240,196,120,.1); }
+.load-more:active { transform: scale(.99); }
 .empty-state { color: var(--atlas-muted); }
+@media (max-width: 960px) { .source-page { grid-template-columns: 1fr; } }
 </style>

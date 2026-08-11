@@ -1,35 +1,53 @@
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'SF Pro',
-    'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue',
+    'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 100%;
   line-height: 1.55;
   font-weight: 400;
-  color: #f2f0eb;
-  background: #0b0b0c;
+  color: #f5f5f7;
+  background: #05070b;
+  color-scheme: dark;
   font-synthesis: none;
+  font-optical-sizing: auto;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  letter-spacing: -0.01em;
 
-  --atlas-line: rgba(242, 240, 235, 0.12);
-  --atlas-text: #f2f0eb;
-  --atlas-muted: #aaa7a0;
-  --atlas-faint: rgba(242, 240, 235, 0.5);
-  --atlas-accent: #d8b77e;
-  --atlas-accent-soft: rgba(216, 183, 126, 0.12);
-  --atlas-surface: rgba(242, 240, 235, 0.035);
-  --atlas-surface-strong: #111113;
-  --atlas-shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
-  --atlas-radius: 12px;
-  --atlas-radius-sm: 8px;
-  --page-width: 78rem;
+  --atlas-bg: #05070b;
+  --atlas-bg-deep: #020306;
+  --atlas-text: #f5f5f7;
+  --atlas-muted: rgba(235, 235, 245, 0.68);
+  --atlas-faint: rgba(235, 235, 245, 0.44);
+  --atlas-accent: #f0c478;
+  --atlas-accent-strong: #ffd78d;
+  --atlas-accent-ink: #291b05;
+  --atlas-accent-soft: rgba(240, 196, 120, 0.13);
+  --atlas-line: rgba(255, 255, 255, 0.1);
+  --atlas-line-strong: rgba(255, 255, 255, 0.17);
+  --atlas-surface: rgba(24, 25, 30, 0.66);
+  --atlas-surface-soft: rgba(255, 255, 255, 0.045);
+  --atlas-surface-strong: rgba(28, 29, 34, 0.88);
+  --atlas-shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+  --atlas-shadow-soft: 0 14px 44px rgba(0, 0, 0, 0.24);
+  --atlas-radius: 1.75rem;
+  --atlas-radius-sm: 1rem;
+  --page-width: 84rem;
+  --shell-offset: 5.9rem;
+  --atlas-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --atlas-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * {
   box-sizing: border-box;
 }
 
-html,
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--atlas-bg);
+  scroll-behavior: smooth;
+}
+
 body,
 #app {
   margin: 0;
@@ -39,14 +57,24 @@ body,
 
 body {
   min-height: 100vh;
-  background: #0b0b0c;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 78% -8%, rgba(50, 85, 162, 0.14), transparent 34rem),
+    radial-gradient(circle at 14% 20%, rgba(240, 196, 120, 0.055), transparent 26rem),
+    var(--atlas-bg);
   color: var(--atlas-text);
 }
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
 }
 
 button {
@@ -58,22 +86,21 @@ a {
 }
 
 ::selection {
-  color: #0b0b0c;
-  background: rgba(216, 183, 126, 0.82);
+  color: var(--atlas-accent-ink);
+  background: rgba(240, 196, 120, 0.9);
 }
 
 :focus-visible {
-  outline: 2px solid var(--atlas-accent);
+  outline: 2px solid var(--atlas-accent-strong);
   outline-offset: 3px;
 }
 
-/* Scroll-reveal (see directives/reveal.ts) */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(0.85rem);
   transition:
-    opacity 0.5s ease,
-    transform 0.5s ease;
+    opacity 0.55s var(--atlas-ease-out),
+    transform 0.55s var(--atlas-ease-out);
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
@@ -81,9 +108,95 @@ a {
 [data-reveal='in'] {
   opacity: 1;
   transform: none;
+  will-change: auto;
+}
+
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 0.28rem;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      90deg,
+      var(--atlas-accent) 0,
+      var(--atlas-accent) var(--timeline-progress, 0%),
+      rgba(255, 255, 255, 0.18) var(--timeline-progress, 0%),
+      rgba(255, 255, 255, 0.18) 100%
+    );
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 0.2rem solid var(--atlas-accent);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.15rem 0.7rem rgba(0, 0, 0, 0.45);
+  transition: transform 120ms ease-out;
+}
+
+input[type='range']:active::-webkit-slider-thumb {
+  transform: scale(1.14);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 0.72rem;
+  height: 0.72rem;
+  border: 0.2rem solid var(--atlas-accent);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.15rem 0.7rem rgba(0, 0, 0, 0.45);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 0.48rem;
+  height: 0.48rem;
+}
+
+*::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (max-width: 1180px) {
+  :root {
+    --shell-offset: 8.2rem;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --shell-offset: 5.25rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
   [data-reveal] {
     opacity: 1;
     transform: none;
@@ -91,51 +204,20 @@ a {
   }
 }
 
-/* Apple-style range sliders (global default) */
-input[type='range'] {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
-  cursor: pointer;
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --atlas-surface: #17181d;
+    --atlas-surface-strong: #1c1d22;
+  }
 }
 
-input[type='range']::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--atlas-accent);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-}
-
-input[type='range']::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--atlas-accent);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-}
-
-/* Apple-style thin scrollbars */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
-}
-
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-*::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
-  border-radius: 999px;
-}
-
-*::-webkit-scrollbar-track {
-  background: transparent;
+@media (prefers-contrast: more) {
+  :root {
+    --atlas-muted: rgba(255, 255, 255, 0.84);
+    --atlas-faint: rgba(255, 255, 255, 0.68);
+    --atlas-line: rgba(255, 255, 255, 0.34);
+    --atlas-line-strong: rgba(255, 255, 255, 0.5);
+    --atlas-surface: #131419;
+    --atlas-surface-strong: #191a20;
+  }
 }

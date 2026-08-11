@@ -24,6 +24,7 @@ describe('useAtlasState', () => {
     expect(atlas.activeArtist.value?.id).toBe('glenn-miller')
     expect(atlas.selectedCountryIds.value).toEqual(['us', 'jp'])
     expect(atlas.language.value).toBe('en')
+    expect(document.documentElement.lang).toBe('en')
   })
 
   it('keeps event selection, year, and countries in sync', async () => {

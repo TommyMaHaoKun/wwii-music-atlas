@@ -1081,7 +1081,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="stage-shell">
+  <div
+    class="stage-shell"
+    role="region"
+    data-testid="globe-stage"
+    :data-active-year="activeYear"
+    :aria-label="language === 'zh' ? '交互式历史地球' : 'Interactive historical globe'"
+  >
     <div ref="container" class="stage" />
     <div class="mesh-overlay" />
     <div v-if="chrome !== 'minimal'" class="globe-hint" data-testid="globe-hint">

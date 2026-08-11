@@ -6,6 +6,8 @@
   "rewrites": [
     { "source": "/events", "destination": "/index.html" },
     { "source": "/countries", "destination": "/index.html" },
+    { "source": "/works", "destination": "/index.html" },
+    { "source": "/people", "destination": "/index.html" },
     { "source": "/sources", "destination": "/index.html" },
     { "source": "/training-data", "destination": "/index.html" },
     { "source": "/generate", "destination": "/index.html" }

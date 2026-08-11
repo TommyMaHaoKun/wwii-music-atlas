@@ -1,33 +1,39 @@
 .research-page {
-  min-height: 100vh;
   display: grid;
-  grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
-  gap: 1rem;
-  padding: 6rem max(1rem, calc((100vw - var(--page-width)) / 2)) 2rem;
-  background:
-    radial-gradient(circle at 82% 12%, rgba(111, 143, 184, 0.12), transparent 30rem),
-    #090a0c;
+  grid-template-columns: minmax(17.5rem, 20rem) minmax(0, 1fr);
+  gap: 1.2rem;
+  width: min(100%, calc(var(--page-width) + 3rem));
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: var(--shell-offset) 1.5rem 3.5rem;
   color: var(--atlas-text);
-}
-
-.research-sidebar,
-.research-surface,
-.research-card {
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(24, 25, 28, 0.82);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 }
 
 .research-sidebar {
   position: sticky;
-  top: 4.7rem;
+  top: var(--shell-offset);
   align-self: start;
   display: grid;
-  gap: 1rem;
-  max-height: calc(100vh - 6rem);
-  padding: 1.25rem;
+  gap: 1.15rem;
+  max-height: calc(100vh - var(--shell-offset) - 1rem);
+  padding: 1.35rem;
   overflow: hidden;
+  border: 1px solid var(--atlas-line);
+  border-radius: 1.5rem;
+  background: var(--atlas-surface);
+  box-shadow: var(--atlas-shadow-soft);
+  backdrop-filter: blur(1.35rem) saturate(140%);
+  -webkit-backdrop-filter: blur(1.35rem) saturate(140%);
+}
+
+.research-surface {
+  padding: clamp(1.5rem, 4vw, 3.1rem);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: var(--atlas-radius);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.035), transparent 18rem),
+    #101116;
+  box-shadow: var(--atlas-shadow-soft);
 }
 
 .research-sidebar h1,
@@ -37,13 +43,15 @@
 .research-card h2,
 .research-card h3 {
   margin: 0;
-  font-weight: 500;
+  font-weight: 540;
   letter-spacing: -0.025em;
 }
 
 .research-sidebar h1 {
-  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  max-width: 16rem;
+  font-size: clamp(1.9rem, 3vw, 2.55rem);
   line-height: 1.02;
+  text-wrap: balance;
 }
 
 .research-sidebar > p,
@@ -63,85 +71,106 @@
 .research-kicker {
   margin: 0;
   color: var(--atlas-accent);
-  font-size: 0.7rem;
-  font-weight: 650;
-  letter-spacing: 0.14em;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
 }
 
 .research-index {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.24rem;
   min-height: 0;
   overflow-y: auto;
-  padding-right: 0.25rem;
+  padding: 0.15rem 0.15rem 0.15rem 0;
 }
 
 .research-index button,
 .research-tabs button,
 .research-filter button {
+  min-height: 2.75rem;
   border: 1px solid transparent;
-  background: transparent;
   color: var(--atlas-muted);
+  background: transparent;
   cursor: pointer;
   text-align: left;
+  transition:
+    color 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    transform 100ms ease-out;
+}
+
+.research-index button:active,
+.research-tabs button:active,
+.research-filter button:active,
+.research-action:active,
+.research-links a:active,
+.source-card:active {
+  transform: scale(0.98);
 }
 
 .research-index button {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.7rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.72rem;
   align-items: start;
-  padding: 0.65rem 0.7rem;
-  border-bottom-color: rgba(255, 255, 255, 0.07);
+  padding: 0.67rem 0.72rem;
+  border-radius: 0.78rem;
 }
 
 .research-index button span {
   color: var(--atlas-accent);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
+  font-weight: 650;
 }
 
 .research-index button strong {
   color: inherit;
-  font-size: 0.84rem;
-  font-weight: 500;
-  line-height: 1.35;
+  font-size: 0.83rem;
+  font-weight: 510;
+  line-height: 1.38;
 }
 
-.research-index button:hover,
-.research-index button.active {
+.research-index button:hover {
   color: var(--atlas-text);
-  background: rgba(255, 255, 255, 0.045);
-  border-color: rgba(214, 177, 112, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.research-index button.active {
+  border-color: rgba(240, 196, 120, 0.2);
+  color: var(--atlas-text);
+  background: var(--atlas-accent-soft);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.045);
 }
 
 .research-main {
-  min-width: 0;
   display: grid;
-  gap: 1rem;
   align-content: start;
-}
-
-.research-surface {
-  padding: clamp(1.2rem, 3vw, 2.4rem);
+  gap: 1rem;
+  min-width: 0;
 }
 
 .research-heading {
   display: grid;
-  gap: 0.75rem;
-  max-width: 62rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  gap: 0.8rem;
+  max-width: 64rem;
+  padding-bottom: clamp(1.4rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--atlas-line);
 }
 
 .research-heading h2 {
-  font-size: clamp(2rem, 4vw, 3.7rem);
-  line-height: 1.04;
+  max-width: 58rem;
+  font-size: clamp(2.45rem, 5vw, 4.8rem);
+  font-weight: 500;
+  line-height: 1.01;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
 }
 
 .research-heading .research-lead {
-  max-width: 52rem;
+  max-width: 54rem;
   margin: 0;
   font-size: 1rem;
 }
@@ -149,7 +178,7 @@
 .research-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.42rem;
 }
 
 .research-meta span,
@@ -157,25 +186,29 @@
 .relation-pill {
   display: inline-flex;
   align-items: center;
-  min-height: 1.8rem;
-  padding: 0.25rem 0.55rem;
-  border: 1px solid rgba(214, 177, 112, 0.28);
-  color: #dfc38d;
-  background: rgba(214, 177, 112, 0.07);
-  font-size: 0.7rem;
+  min-height: 1.85rem;
+  padding: 0.3rem 0.62rem;
+  border: 1px solid rgba(240, 196, 120, 0.24);
+  border-radius: 999px;
+  color: var(--atlas-accent-strong);
+  background: var(--atlas-accent-soft);
+  font-size: 0.69rem;
 }
 
 .research-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.8rem;
+  gap: 0.72rem;
   margin-top: 1rem;
 }
 
 .research-card {
   display: grid;
-  gap: 0.55rem;
-  padding: 1rem;
+  gap: 0.58rem;
+  padding: 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.027);
 }
 
 .research-card h3 {
@@ -190,7 +223,7 @@
 .research-card ul,
 .method-points {
   display: grid;
-  gap: 0.65rem;
+  gap: 0.68rem;
   margin: 0;
   padding-left: 1.1rem;
   color: var(--atlas-muted);
@@ -199,19 +232,20 @@
 
 .research-card dl {
   display: grid;
-  gap: 0.8rem;
+  gap: 0.85rem;
   margin: 0;
 }
 
 .research-card dl div {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.28rem;
 }
 
 .research-card dt {
   color: var(--atlas-accent);
   font-size: 0.68rem;
-  letter-spacing: 0.08em;
+  font-weight: 650;
+  letter-spacing: 0.075em;
 }
 
 .research-card dd {
@@ -222,25 +256,32 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-top: 0.25rem;
+  margin-top: 0.28rem;
 }
 
 .research-links a,
 .research-action {
   display: inline-flex;
   align-items: center;
-  min-height: 2rem;
-  padding: 0.35rem 0.65rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  min-height: 2.45rem;
+  padding: 0.48rem 0.72rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: 0.75rem;
   color: var(--atlas-text);
-  background: rgba(255, 255, 255, 0.035);
+  background: rgba(255, 255, 255, 0.04);
   font-size: 0.74rem;
+  line-height: 1.3;
   text-decoration: none;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    transform 100ms ease-out;
 }
 
 .research-links a:hover,
 .research-action:hover {
-  border-color: rgba(214, 177, 112, 0.45);
+  border-color: rgba(240, 196, 120, 0.36);
+  background: rgba(240, 196, 120, 0.07);
 }
 
 .research-tabs,
@@ -252,75 +293,104 @@
 
 .research-tabs button,
 .research-filter button {
-  padding: 0.5rem 0.7rem;
-  border-color: rgba(255, 255, 255, 0.1);
+  padding: 0.5rem 0.78rem;
+  border-color: var(--atlas-line);
+  border-radius: 0.72rem;
+  text-align: center;
+}
+
+.research-tabs button:hover,
+.research-filter button:hover {
+  color: var(--atlas-text);
+  background: rgba(255, 255, 255, 0.045);
 }
 
 .research-tabs button.active,
 .research-filter button.active {
-  color: var(--atlas-accent);
-  border-color: rgba(214, 177, 112, 0.38);
-  background: rgba(214, 177, 112, 0.06);
+  border-color: rgba(240, 196, 120, 0.32);
+  color: var(--atlas-accent-strong);
+  background: var(--atlas-accent-soft);
 }
 
 .research-search {
   width: 100%;
-  min-height: 2.45rem;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  min-height: 2.85rem;
+  padding: 0.62rem 0.82rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: 0.8rem;
   outline: none;
   color: var(--atlas-text);
-  background: rgba(0, 0, 0, 0.28);
+  background: rgba(0, 0, 0, 0.25);
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.research-search::placeholder {
+  color: var(--atlas-faint);
 }
 
 .research-search:focus {
-  border-color: rgba(214, 177, 112, 0.5);
+  border-color: rgba(240, 196, 120, 0.48);
+  background: rgba(0, 0, 0, 0.34);
+  box-shadow: 0 0 0 0.22rem rgba(240, 196, 120, 0.08);
 }
 
 .source-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.72rem;
 }
 
 .source-card {
   display: grid;
-  gap: 0.4rem;
+  align-content: start;
+  gap: 0.44rem;
   min-height: 11rem;
-  padding: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  border-radius: 1rem;
   color: inherit;
   background: rgba(255, 255, 255, 0.025);
   text-decoration: none;
+  transition:
+    border-color 220ms ease,
+    background 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms var(--atlas-ease-out);
 }
 
 .source-card:hover {
-  border-color: rgba(214, 177, 112, 0.38);
+  border-color: rgba(240, 196, 120, 0.3);
+  background: rgba(255, 255, 255, 0.042);
+  box-shadow: var(--atlas-shadow-soft);
+  transform: translateY(-0.18rem);
 }
 
 .source-card span,
 .source-card small {
   color: var(--atlas-accent);
-  font-size: 0.68rem;
+  font-size: 0.67rem;
 }
 
 .source-card strong {
-  font-size: 0.9rem;
-  font-weight: 550;
-  line-height: 1.4;
+  font-size: 0.92rem;
+  font-weight: 560;
+  line-height: 1.42;
 }
 
 .source-card p {
   margin: 0;
   color: var(--atlas-muted);
   font-size: 0.8rem;
-  line-height: 1.55;
+  line-height: 1.58;
 }
 
 @media (max-width: 960px) {
-  .research-page {
+  .research-page,
+  .source-page {
     grid-template-columns: 1fr;
-    padding-top: 7.5rem;
   }
 
   .research-sidebar {
@@ -328,17 +398,50 @@
     max-height: none;
   }
 
+  .research-sidebar h1 {
+    max-width: 26rem;
+  }
+
   .research-index {
     display: flex;
+    margin-inline: -0.2rem;
+    padding: 0.2rem;
     overflow-x: auto;
+    scroll-padding-inline: 0.2rem;
+    scroll-snap-type: x proximity;
   }
 
   .research-index button {
-    flex: 0 0 min(16rem, 70vw);
+    flex: 0 0 min(16rem, 76vw);
+    scroll-snap-align: start;
   }
 }
 
 @media (max-width: 680px) {
+  .research-page {
+    gap: 0.8rem;
+    padding: var(--shell-offset) 0.8rem 2.5rem;
+  }
+
+  .research-sidebar {
+    gap: 0.85rem;
+    padding: 1.1rem;
+    border-radius: 1.25rem;
+  }
+
+  .research-sidebar h1 {
+    font-size: 2rem;
+  }
+
+  .research-surface {
+    padding: 1.25rem;
+    border-radius: 1.35rem;
+  }
+
+  .research-heading h2 {
+    font-size: clamp(2.35rem, 11vw, 3.25rem);
+  }
+
   .research-grid,
   .source-list {
     grid-template-columns: 1fr;
@@ -346,5 +449,21 @@
 
   .research-card.wide {
     grid-column: auto;
+  }
+
+  .research-card {
+    padding: 1rem;
+  }
+
+  .source-card {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .research-sidebar {
+    background: var(--atlas-surface-strong);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }

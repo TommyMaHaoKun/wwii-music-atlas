@@ -42,9 +42,9 @@ function openEntry(path: '/events' | '/countries' | '/works' | '/people') {
 </script>
 
 <template>
-  <main class="atlas-home">
-    <section class="map-hero">
-      <div class="map-copy">
+  <main class="atlas-home" data-testid="home-page">
+    <section class="map-hero" data-testid="home-hero">
+      <div class="map-copy" data-testid="home-intro">
         <p class="eyebrow">{{ language === 'zh' ? '数字历史研究 · 1931—1945' : 'DIGITAL HISTORY · 1931—1945' }}</p>
         <h1>{{ language === 'zh' ? '战争年代的音乐地图' : 'Music in an Age of War' }}</h1>
         <p class="intro">
@@ -63,7 +63,7 @@ function openEntry(path: '/events' | '/countries' | '/works' | '/people') {
         </p>
       </div>
 
-      <div class="globe-wrap" aria-label="Interactive historical globe">
+      <div class="globe-wrap" data-testid="home-globe" aria-label="Interactive historical globe">
         <GlobeStage
           :active-year="atlas.activeYear.value"
           chrome="minimal"
@@ -80,15 +80,29 @@ function openEntry(path: '/events' | '/countries' | '/works' | '/people') {
         />
       </div>
 
-      <div class="map-controls">
-        <button class="play-button" type="button" @click="atlas.togglePlay">
+      <div
+        class="map-controls"
+        data-testid="home-timeline-controls"
+        :aria-label="language === 'zh' ? '地图时间控制' : 'Map timeline controls'"
+      >
+        <button
+          class="play-button"
+          type="button"
+          data-testid="home-timeline-play"
+          :aria-pressed="atlas.isPlaying.value"
+          @click="atlas.togglePlay"
+        >
           <span aria-hidden="true">{{ atlas.isPlaying.value ? 'Ⅱ' : '▶' }}</span>
           {{ atlas.isPlaying.value ? (language === 'zh' ? '暂停' : 'Pause') : language === 'zh' ? '播放' : 'Play' }}
         </button>
-        <strong>{{ atlas.activeYear.value }}</strong>
+        <div class="year-readout">
+          <span>{{ language === 'zh' ? '年份' : 'Year' }}</span>
+          <strong>{{ atlas.activeYear.value }}</strong>
+        </div>
         <div class="slider-wrap">
           <input
             :value="atlas.activeYear.value"
+            data-testid="home-year-range"
             type="range"
             :min="YEAR_MIN"
             :max="YEAR_MAX"
@@ -99,14 +113,23 @@ function openEntry(path: '/events' | '/countries' | '/works' | '/people') {
           />
           <div class="year-range"><span>1931</span><span>1945</span></div>
         </div>
-        <button v-if="currentEvent" class="current-event" type="button" @click="selectEvent(currentEvent.id)">
-          <span>{{ language === 'zh' ? '当前材料' : 'Current material' }}</span>
-          {{ language === 'zh' ? currentEvent.titleZh : currentEvent.titleEn }}
+        <button
+          v-if="currentEvent"
+          class="current-event"
+          type="button"
+          data-testid="home-current-event"
+          @click="selectEvent(currentEvent.id)"
+        >
+          <span>
+            {{ language === 'zh' ? '当前材料' : 'Current material' }}
+            <i aria-hidden="true">↗</i>
+          </span>
+          <strong>{{ language === 'zh' ? currentEvent.titleZh : currentEvent.titleEn }}</strong>
         </button>
       </div>
     </section>
 
-    <section class="reading-section">
+    <section class="reading-section" data-testid="research-paths">
       <header>
         <p class="eyebrow">{{ language === 'zh' ? '研究路径' : 'RESEARCH PATHS' }}</p>
         <h2>{{ language === 'zh' ? '从地图进入材料' : 'Enter the evidence from the map' }}</h2>
@@ -114,8 +137,8 @@ function openEntry(path: '/events' | '/countries' | '/works' | '/people') {
       </header>
 
       <div class="reading-grid">
-        <button v-for="entry in readingEntries" :key="entry.path" type="button" @click="openEntry(entry.path)">
-          <span>{{ entry.index }}</span>
+        <button v-for="entry in readingEntries" :key="entry.path" v-reveal type="button" @click="openEntry(entry.path)">
+          <span class="path-index">{{ entry.index }}</span>
           <strong>{{ language === 'zh' ? entry.zh : entry.en }}</strong>
           <p>{{ language === 'zh' ? entry.noteZh : entry.noteEn }}</p>
           <i aria-hidden="true">→</i>
@@ -126,35 +149,468 @@ function openEntry(path: '/events' | '/countries' | '/works' | '/people') {
 </template>
 
 <style scoped>
-.atlas-home { background: #090a0c; color: var(--atlas-text); }
-.map-hero { position: relative; min-height: 100vh; padding-top: 58px; overflow: hidden; background: radial-gradient(circle at 68% 38%, rgba(30, 56, 111, .24), transparent 42rem), #090a0c; }
-.map-copy { position: absolute; z-index: 3; top: clamp(7.5rem, 15vh, 10.5rem); left: max(1.5rem, calc((100vw - var(--page-width)) / 2)); width: min(31rem, 38vw); padding: 1.5rem 1.5rem 1.7rem; border-left: 2px solid var(--atlas-accent); background: linear-gradient(90deg, rgba(9, 10, 12, .95), rgba(9, 10, 12, .72)); }
-.eyebrow { margin: 0; color: var(--atlas-accent); font-size: .7rem; font-weight: 650; letter-spacing: .15em; }
-.map-copy h1 { max-width: 28rem; margin: .75rem 0; font-size: clamp(2.2rem, 4.7vw, 4.7rem); font-weight: 450; line-height: .98; letter-spacing: -.045em; }
-.intro { max-width: 29rem; margin: 0; color: rgba(245, 245, 247, .78); font-size: clamp(.95rem, 1.4vw, 1.12rem); line-height: 1.7; }
-.scope-note { max-width: 29rem; margin: 1.15rem 0 0; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.1); color: var(--atlas-faint); font-size: .78rem; line-height: 1.65; }
-.globe-wrap { position: absolute; inset: 58px 0 7.25rem; min-height: 34rem; }
-.map-controls { position: absolute; z-index: 5; right: max(1.5rem, calc((100vw - var(--page-width)) / 2)); bottom: 1.35rem; left: max(1.5rem, calc((100vw - var(--page-width)) / 2)); display: grid; grid-template-columns: auto auto minmax(12rem, 1fr) minmax(12rem, 20rem); gap: 1rem; align-items: center; padding: 1rem; border: 1px solid rgba(255,255,255,.1); background: rgba(12,13,15,.86); backdrop-filter: blur(16px); }
-.play-button, .current-event { border: 0; color: var(--atlas-text); cursor: pointer; }
-.play-button { min-height: 2.5rem; padding: .55rem .9rem; background: var(--atlas-accent); color: #17130d; font-weight: 650; }
-.play-button span { margin-right: .45rem; }
-.map-controls > strong { min-width: 3.2rem; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-.slider-wrap { display: grid; gap: .3rem; }
-.slider-wrap input { width: 100%; accent-color: var(--atlas-accent); }
-.year-range { display: flex; justify-content: space-between; color: var(--atlas-faint); font-size: .66rem; }
-.current-event { display: grid; gap: .2rem; padding: .45rem .7rem; border-left: 1px solid rgba(214,177,112,.45); background: transparent; text-align: left; font-size: .82rem; }
-.current-event span { color: var(--atlas-accent); font-size: .62rem; letter-spacing: .08em; }
-.reading-section { padding: clamp(4rem, 8vw, 7rem) max(1.5rem, calc((100vw - var(--page-width)) / 2)); }
-.reading-section header { max-width: 48rem; }
-.reading-section h2 { margin: .6rem 0 .8rem; font-size: clamp(2rem, 4vw, 3.6rem); font-weight: 450; letter-spacing: -.035em; }
-.reading-section header > p:last-child { color: var(--atlas-muted); line-height: 1.7; }
-.reading-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 2.5rem; border-top: 1px solid rgba(255,255,255,.11); }
-.reading-grid button { position: relative; display: grid; gap: .7rem; min-height: 14rem; padding: 1.2rem; border: 0; border-right: 1px solid rgba(255,255,255,.09); border-bottom: 1px solid rgba(255,255,255,.09); color: inherit; background: rgba(255,255,255,.018); cursor: pointer; text-align: left; }
-.reading-grid button:hover { background: rgba(214,177,112,.06); }
-.reading-grid span { color: var(--atlas-accent); font-size: .7rem; }
-.reading-grid strong { font-size: 1.2rem; font-weight: 500; }
-.reading-grid p { margin: 0; color: var(--atlas-muted); font-size: .82rem; line-height: 1.65; }
-.reading-grid i { align-self: end; color: var(--atlas-accent); font-style: normal; font-size: 1.3rem; }
-@media (max-width: 1000px) { .map-hero { min-height: 61rem; padding-top: 7rem; } .map-copy { top: 8rem; width: min(32rem, calc(100vw - 3rem)); } .globe-wrap { inset: 18rem 0 10rem; } .map-controls { grid-template-columns: auto auto 1fr; } .current-event { grid-column: 1 / -1; } .reading-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 650px) { .map-hero { min-height: 66rem; } .map-copy { left: 1rem; width: calc(100vw - 2rem); padding: 1.1rem; } .map-copy h1 { font-size: 2.45rem; } .globe-wrap { inset: 23rem -6rem 11.5rem; } .map-controls { right: 1rem; bottom: 1rem; left: 1rem; grid-template-columns: auto 1fr; gap: .7rem; } .slider-wrap { grid-column: 1 / -1; } .reading-grid { grid-template-columns: 1fr; } }
+.atlas-home {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 72% 16%, rgba(27, 68, 155, 0.22), transparent 33rem),
+    linear-gradient(180deg, #070a10, var(--atlas-bg) 54rem);
+  color: var(--atlas-text);
+}
+
+.map-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(20rem, 0.78fr) minmax(34rem, 1.22fr);
+  grid-template-rows: minmax(34rem, 1fr) auto;
+  gap: clamp(1rem, 2.5vw, 2.4rem);
+  min-height: max(49rem, 100svh);
+  padding:
+    var(--shell-offset)
+    max(1.5rem, calc((100vw - var(--page-width)) / 2))
+    clamp(1.25rem, 3vw, 2.2rem);
+  isolation: isolate;
+}
+
+.map-hero::before {
+  content: '';
+  position: absolute;
+  top: 10%;
+  right: -12rem;
+  z-index: -1;
+  width: min(74vw, 64rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(49, 93, 193, 0.2), rgba(15, 37, 82, 0.08) 48%, transparent 70%);
+  filter: blur(1.4rem);
+  pointer-events: none;
+}
+
+.map-copy {
+  z-index: 3;
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  max-width: 32rem;
+  padding: clamp(1.35rem, 3vw, 2.15rem);
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius);
+  background: linear-gradient(145deg, rgba(19, 21, 27, 0.84), rgba(11, 13, 18, 0.62));
+  box-shadow: var(--atlas-shadow);
+  backdrop-filter: blur(1.5rem) saturate(145%);
+  -webkit-backdrop-filter: blur(1.5rem) saturate(145%);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--atlas-accent);
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.map-copy h1 {
+  max-width: 30rem;
+  margin: 0.85rem 0 1rem;
+  font-size: clamp(2.7rem, 5vw, 5.4rem);
+  font-weight: 510;
+  line-height: 0.97;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.intro {
+  max-width: 29rem;
+  margin: 0;
+  color: rgba(245, 245, 247, 0.8);
+  font-size: clamp(1rem, 1.4vw, 1.12rem);
+  line-height: 1.72;
+}
+
+.scope-note {
+  max-width: 29rem;
+  margin: 1.3rem 0 0;
+  padding-top: 1.05rem;
+  border-top: 1px solid var(--atlas-line);
+  color: var(--atlas-faint);
+  font-size: 0.78rem;
+  line-height: 1.66;
+}
+
+.globe-wrap {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 34rem;
+  border-radius: 50%;
+}
+
+.map-controls {
+  z-index: 5;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: auto auto minmax(12rem, 1fr) minmax(14rem, 21rem);
+  gap: 1rem;
+  align-items: center;
+  padding: 0.82rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: 1.4rem;
+  background: rgba(18, 19, 24, 0.76);
+  box-shadow: var(--atlas-shadow-soft);
+  backdrop-filter: blur(1.4rem) saturate(150%);
+  -webkit-backdrop-filter: blur(1.4rem) saturate(150%);
+}
+
+.play-button,
+.current-event {
+  border: 0;
+  color: var(--atlas-text);
+  cursor: pointer;
+}
+
+.play-button {
+  min-height: 2.8rem;
+  padding: 0.62rem 1rem;
+  border-radius: 0.9rem;
+  background: var(--atlas-accent);
+  color: var(--atlas-accent-ink);
+  font-weight: 700;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.34);
+  transition:
+    background 180ms ease,
+    transform 100ms ease-out;
+}
+
+.play-button:hover {
+  background: var(--atlas-accent-strong);
+}
+
+.play-button:active,
+.current-event:active,
+.reading-grid button:active {
+  transform: scale(0.97);
+}
+
+.play-button span {
+  margin-right: 0.42rem;
+}
+
+.year-readout {
+  display: grid;
+  min-width: 4.2rem;
+}
+
+.year-readout span {
+  color: var(--atlas-faint);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.year-readout strong {
+  font-size: 1.65rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 620;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.slider-wrap {
+  display: grid;
+  gap: 0.46rem;
+  padding-inline: 0.2rem;
+}
+
+.slider-wrap input {
+  width: 100%;
+}
+
+.year-range {
+  display: flex;
+  justify-content: space-between;
+  color: var(--atlas-faint);
+  font-size: 0.64rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.current-event {
+  display: grid;
+  gap: 0.25rem;
+  min-height: 3.25rem;
+  padding: 0.62rem 0.8rem;
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.055);
+  text-align: left;
+  transition:
+    background 180ms ease,
+    transform 100ms ease-out;
+}
+
+.current-event:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.current-event > span {
+  display: flex;
+  justify-content: space-between;
+  color: var(--atlas-accent);
+  font-size: 0.62rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+
+.current-event i {
+  font-style: normal;
+}
+
+.current-event strong {
+  overflow: hidden;
+  font-size: 0.82rem;
+  font-weight: 540;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reading-section {
+  width: min(100%, var(--page-width));
+  margin: 0 auto;
+  padding: clamp(5rem, 9vw, 8rem) 1.5rem clamp(6rem, 10vw, 9rem);
+}
+
+.reading-section header {
+  max-width: 49rem;
+}
+
+.reading-section h2 {
+  margin: 0.7rem 0 0.9rem;
+  font-size: clamp(2.5rem, 5vw, 4.7rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.048em;
+  text-wrap: balance;
+}
+
+.reading-section header > p:last-child {
+  max-width: 42rem;
+  color: var(--atlas-muted);
+  line-height: 1.72;
+}
+
+.reading-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 3rem;
+}
+
+.reading-grid button {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto 1fr;
+  gap: 0.7rem 1rem;
+  min-height: 12rem;
+  padding: clamp(1.3rem, 3vw, 2rem);
+  overflow: hidden;
+  border: 1px solid var(--atlas-line);
+  border-radius: 1.5rem;
+  color: inherit;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018)),
+    var(--atlas-surface);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 260ms ease,
+    background 260ms ease,
+    box-shadow 260ms ease,
+    transform 260ms var(--atlas-ease-out);
+}
+
+.reading-grid button::after {
+  content: '';
+  position: absolute;
+  right: -20%;
+  bottom: -65%;
+  width: 14rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(240, 196, 120, 0.12), transparent 68%);
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.reading-grid button:hover {
+  border-color: rgba(240, 196, 120, 0.28);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025)),
+    var(--atlas-surface);
+  box-shadow: var(--atlas-shadow-soft);
+  transform: translateY(-0.28rem);
+}
+
+.reading-grid button:hover::after {
+  opacity: 1;
+}
+
+.reading-grid button:nth-child(2) {
+  --reveal-delay: 70ms;
+}
+
+.reading-grid button:nth-child(3) {
+  --reveal-delay: 140ms;
+}
+
+.reading-grid button:nth-child(4) {
+  --reveal-delay: 210ms;
+}
+
+.path-index {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--atlas-accent);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.reading-grid strong {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  font-weight: 560;
+  letter-spacing: -0.018em;
+}
+
+.reading-grid p {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  max-width: 28rem;
+  margin: 0;
+  color: var(--atlas-muted);
+  font-size: 0.86rem;
+  line-height: 1.68;
+}
+
+.reading-grid i {
+  grid-column: 3;
+  grid-row: 1 / -1;
+  align-self: end;
+  color: var(--atlas-accent);
+  font-style: normal;
+  font-size: 1.35rem;
+  transition: transform 260ms var(--atlas-ease-out);
+}
+
+.reading-grid button:hover i {
+  transform: translate(0.2rem, -0.2rem);
+}
+
+@media (max-width: 1000px) {
+  .map-hero {
+    grid-template-columns: minmax(17rem, 0.78fr) minmax(27rem, 1.22fr);
+    grid-template-rows: minmax(33rem, 1fr) auto;
+  }
+
+  .map-copy h1 {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .map-controls {
+    grid-template-columns: auto auto 1fr;
+  }
+
+  .current-event {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .map-hero {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(26rem, 56svh) auto;
+    gap: 0.85rem;
+    min-height: 0;
+    padding: var(--shell-offset) 0.8rem 1.2rem;
+  }
+
+  .map-copy {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: none;
+    padding: 1.25rem;
+    border-radius: 1.35rem;
+  }
+
+  .map-copy h1 {
+    max-width: 20rem;
+    margin-block: 0.7rem 0.8rem;
+    font-size: clamp(2.55rem, 12vw, 3.35rem);
+  }
+
+  .intro {
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  .scope-note {
+    margin-top: 1rem;
+    font-size: 0.73rem;
+  }
+
+  .globe-wrap {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 26rem;
+    margin-inline: -2.8rem;
+  }
+
+  .map-controls {
+    grid-column: 1;
+    grid-row: 3;
+    grid-template-columns: auto 1fr;
+    gap: 0.75rem;
+    padding: 0.7rem;
+    border-radius: 1.2rem;
+  }
+
+  .slider-wrap,
+  .current-event {
+    grid-column: 1 / -1;
+  }
+
+  .current-event strong {
+    white-space: normal;
+  }
+
+  .reading-section {
+    padding: 4.8rem 1rem 6rem;
+  }
+
+  .reading-section h2 {
+    font-size: clamp(2.35rem, 11vw, 3.2rem);
+  }
+
+  .reading-grid {
+    grid-template-columns: 1fr;
+    margin-top: 2.3rem;
+  }
+
+  .reading-grid button {
+    min-height: 11.5rem;
+    padding: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .map-copy,
+  .map-controls {
+    background: var(--atlas-surface-strong);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
 </style>
